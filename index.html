@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6f4a">
+<title>HortiData</title>
+<link id="fav" rel="icon" href="data:,">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="config.js"></script>
+<style>
+:root{--bg:#f4f3ee;--card:#fff;--ink:#1c2420;--mute:#66706a;--line:#e1dfd6;--accent:#1f6f4a;--accent2:#e8f3ec;--accent-ink:#fff;--bad:#b3261e;--good:#1f7a4d;--warn:#b4540a}
+@media (prefers-color-scheme:dark){:root{--bg:#121614;--card:#1b201e;--ink:#e8ece9;--mute:#96a09a;--line:#2a312e;--accent:#4cc38a;--accent2:#1b2b23;--accent-ink:#0b1a12;--bad:#ff8a80;--good:#5fd49a;--warn:#f0a24b}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.btn{border:1px solid var(--line);background:var(--card);padding:9px 14px;border-radius:10px;min-height:40px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.danger{color:var(--bad)}
+input,select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:42px}
+input:focus,select:focus,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+label{display:block;font-size:12px;color:var(--mute);margin:12px 0 4px}
+.hide{display:none!important}
+
+/* login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.lcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 24px;width:100%;max-width:380px;text-align:center}
+.lcard svg.logo{width:88px;height:88px;border-radius:20px}
+.lcard h1{margin:12px 0 2px;font-size:26px;letter-spacing:.01em}
+.lcard p{color:var(--mute);margin:0 0 14px}
+.phone{display:flex;gap:8px;text-align:left}
+.phone .cc{width:64px;flex:none;text-align:center;background:var(--accent2);border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:600}
+.otp{letter-spacing:.5em;text-align:center;font-size:22px;font-weight:600}
+.msg{min-height:20px;font-size:13px;margin-top:10px;color:var(--bad)}
+.demo{background:var(--accent2);border:1px dashed var(--accent);border-radius:10px;padding:8px 10px;font-size:13px;margin-top:12px;text-align:left}
+.link{background:none;border:0;color:var(--accent);padding:6px;text-decoration:underline}
+
+/* shell */
+header.top{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header.top svg{width:36px;height:36px;border-radius:9px;flex:none}
+header.top b{font-size:18px}
+header.top .sp{flex:1}
+header.top .who{color:var(--mute);font-size:13px}
+.shell{display:grid;grid-template-columns:1fr 290px;gap:16px;padding:16px;max-width:1250px;margin:0 auto;align-items:start}
+@media (max-width:860px){.shell{grid-template-columns:1fr}#totals{order:-1}}
+.shell>*{min-width:0}
+header.top{flex-wrap:wrap}
+@media (max-width:600px){header.top{padding:8px 10px;gap:6px}header.top b{font-size:16px}header.top .who{display:none}header.top .btn{padding:7px 10px;min-height:36px}.shell{padding:10px}h2{font-size:18px}.bar select{min-width:0;flex:1}.bar .btn{padding:9px 10px}}
+h2{margin:0 0 4px;font-size:20px}
+.sub{color:var(--mute);font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:130px}
+.tile:hover{border-color:var(--accent);transform:translateY(-1px)}
+.tile .ic{font-size:30px;line-height:1}
+.tile b{font-size:17px}
+.tile span{color:var(--mute);font-size:13px}
+
+/* totals */
+#totals{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;position:sticky;top:70px}
+@media (max-width:860px){#totals{position:static}}
+#totals h3{margin:0 0 8px;font-size:15px}
+.big{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
+.big span{color:var(--mute);font-size:13px}
+.big b{font-size:19px;font-variant-numeric:tabular-nums}
+.big.net b.pos{color:var(--good)}.big.net b.neg{color:var(--bad)}
+.brk{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding:3px 0;font-variant-numeric:tabular-nums}
+.brk b{color:var(--ink);font-weight:500}
+
+/* sheet page */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.bar select{width:auto;min-width:150px}
+.bar .sp{flex:1}
+.tabs{display:flex;gap:6px;margin-top:12px}
+.tab{padding:9px 16px;border:1px solid var(--line);background:var(--card);border-radius:10px}
+.tab.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.wrap{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:62vh}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th{position:sticky;top:0;background:var(--accent2);text-align:left;font-size:12px;letter-spacing:.04em;padding:10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.n,td.dt{white-space:nowrap}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--accent2)}
+tfoot td{font-weight:700;background:var(--accent2);position:sticky;bottom:0}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);width:calc(100% - 28px);max-width:460px;padding:20px;max-height:92vh}
+dialog::backdrop{background:#0007}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;z-index:20;max-width:90%}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="hide">
+  <div class="lcard">
+    <div id="logoBig"></div>
+    <h1>HortiData</h1>
+    <p id="lsub">Sign in to continue</p>
+    <form id="f1">
+      <label for="lid" style="text-align:left">Login ID</label>
+      <input id="lid" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+      <label for="lpw" style="text-align:left">Password</label>
+      <input id="lpw" type="password" autocomplete="current-password" required>
+      <div class="actions" style="justify-content:stretch"><button class="btn primary" style="width:100%" id="loginBtn">Log in</button></div>
+      <button type="button" class="link" id="toSignup">First time? Create account</button>
+    </form>
+    <form id="fs" class="hide">
+      <label for="sid" style="text-align:left">Choose a login ID</label>
+      <input id="sid" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="e.g. hortiowner" required>
+      <label for="spw" style="text-align:left">Password (min 6 characters)</label>
+      <input id="spw" type="password" autocomplete="new-password" minlength="6" required>
+      <label for="spw2" style="text-align:left">Repeat password</label>
+      <input id="spw2" type="password" autocomplete="new-password" minlength="6" required>
+      <div class="actions" style="justify-content:stretch"><button class="btn primary" style="width:100%" id="signBtn">Create account</button></div>
+      <button type="button" class="link" id="toLogin">Already have an account? Log in</button>
+    </form>
+    <div class="msg" id="lmsg" role="alert"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hide">
+  <header class="top">
+    <span id="logoSm"></span><b>HortiData</b><span class="sp"></span>
+    <span class="who" id="who"></span>
+    <button class="btn" id="rf" title="Refresh data" aria-label="Refresh data">↻</button>
+    <button class="btn" id="pwBtn">Password</button>
+    <button class="btn" id="logout">Logout</button>
+  </header>
+  <div class="shell">
+    <main id="view"></main>
+    <aside id="totals"></aside>
+  </div>
+</div>
+
+<dialog id="dlg"><form id="form" method="dialog"></form></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const PEOPLE = ['KIRAN SHANKAR','PRUTHVI','SOMU','BABU','SHYAM'];
+const SHEETS = {
+  saplings:{ title:'Saplings', dateKey:'date', cols:[
+    {k:'date',l:'Date',t:'date',req:1},
+    {k:'variety',l:'Variety',t:'text',req:1},
+    {k:'qty',l:'Quantity',t:'number',req:1,sum:1},
+    {k:'cost',l:'Total cost',t:'money',req:1,sum:1}]},
+  sale:{ title:'Flower Sale', dateKey:'date', cols:[
+    {k:'date',l:'Date',t:'date',req:1},
+    {k:'customer',l:'Customer name',t:'text',req:1},
+    {k:'flower',l:'Type of flowers',t:'text',req:1},
+    {k:'unit',l:'Sold as',t:'select',opts:['Bunches','Flowers'],req:1},
+    {k:'qty',l:'Quantity',t:'number'},
+    {k:'rate',l:'Rate per bunch / flower',t:'money',req:1},
+    {k:'total',l:'Total amount',t:'money',auto:1,sum:1},
+    {k:'received',l:'Amount received',t:'money',sum:1},
+    {k:'pending',l:'Amount pending',t:'money',auto:1,sum:1},
+    {k:'paidto',l:'Paid to',t:'select',opts:PEOPLE,blank:1},
+    {k:'remarks',l:'Remarks',t:'text'}]},
+  rent:{ title:'Rent', dateKey:'date', cols:[
+    {k:'month',l:'Rent for the month',t:'month',req:1},
+    {k:'date',l:'Paid on',t:'date',req:1},
+    {k:'paid',l:'Amount paid',t:'money',req:1,sum:1},
+    {k:'remarks',l:'Remarks',t:'text'}]},
+  salary:{ title:'Worker Salary', dateKey:'date', cols:[
+    {k:'employee',l:'Employee name',t:'text',req:1},
+    {k:'date',l:'Date',t:'date',req:1},
+    {k:'paid',l:'Amount paid',t:'money',req:1,sum:1},
+    {k:'purpose',l:'Purpose',t:'text'},
+    {k:'remarks',l:'Remarks',t:'text'}]},
+  misc:{ title:'Miscellaneous', dateKey:'date', cols:[
+    {k:'date',l:'Date',t:'date',req:1},
+    {k:'reason',l:'Reason for expenditure',t:'text',req:1},
+    {k:'spent',l:'Amount spent',t:'money',req:1,sum:1},
+    {k:'remarks',l:'Remarks',t:'text'}]}
+};
+const RANGES = [['today','Today'],['week','This week'],['month','This month'],['all','Complete data']];
+
+/* ================= helpers ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const pad = n => String(n).padStart(2,'0');
+const iso = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const fmtDate = s => { const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||''); return m?(+m[3])+'-'+MON[+m[2]-1]+'-'+m[1]:(s||''); };
+const fmtMonth = s => { const m=/^(\d{4})-(\d\d)$/.exec(s||''); return m?MON[+m[2]-1]+' '+m[1]:(s||''); };
+const inr = n => (Math.round((+n||0)*100)/100).toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:2});
+const money = n => '₹'+inr(n);
+function toast(m,ms=3000){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',ms);}
+function rangeBounds(r){
+  const now=new Date(); const t=iso(now);
+  if(r==='today') return [t,t];
+  if(r==='week'){ const d=new Date(now); const off=(d.getDay()+6)%7; d.setDate(d.getDate()-off); const a=iso(d); d.setDate(d.getDate()+6); return [a,iso(d)]; }
+  if(r==='month'){ return [now.getFullYear()+'-'+pad(now.getMonth()+1)+'-01', iso(new Date(now.getFullYear(),now.getMonth()+1,0))]; }
+  return null;
+}
+function rangeLabel(r){
+  const b=rangeBounds(r); const n=(RANGES.find(x=>x[0]===r)||[])[1];
+  return b?(n+' ('+(b[0]===b[1]?fmtDate(b[0]):fmtDate(b[0])+' to '+fmtDate(b[1]))+')'):'Complete data';
+}
+
+/* ================= backend (Supabase) ================= */
+const CFG = window.HORTIDATA_CONFIG || {};
+const SB = String(CFG.SUPABASE_URL||'').replace(/\/+$/,''), KEY = CFG.SUPABASE_ANON_KEY||'';
+const LS_AUTH='hortidata.auth';
+let session=null, data=emptyData(), auth=null;
+function emptyData(){return {saplings:[],sale:[],rent:[],salary:[],misc:[]};}
+const toEmail=id=>String(id).trim().toLowerCase()+'@hortidata.app';
+const validId=id=>/^[a-z0-9._-]{3,30}$/.test(String(id).trim().toLowerCase());
+function saveAuth(a){ auth=a; try{ a?localStorage.setItem(LS_AUTH,JSON.stringify(a)):localStorage.removeItem(LS_AUTH);}catch(e){} }
+function authMsg(j){
+  const m=String(j.error_description||j.msg||j.message||j.error||'');
+  if(/invalid.*(login|credentials|grant)/i.test(m)) return 'Wrong login ID or password.';
+  if(/already (registered|exists)/i.test(m)) return 'This login ID is already taken. Choose another.';
+  if(/signups? (not allowed|disabled)|signup.*disabled/i.test(m)) return 'New sign-ups are switched off. Ask the owner to create your account.';
+  if(/password.*(short|least|characters|weak)/i.test(m)) return 'Password must be at least 6 characters.';
+  if(/rate limit/i.test(m)) return 'Too many attempts. Please wait a few minutes.';
+  return m||'Something went wrong.';
+}
+const NONET='No internet connection.';
+async function authCall(path,body,method,bearer){
+  const r=await fetch(SB+path,{method:method||'POST',headers:Object.assign({apikey:KEY,'Content-Type':'application/json'},bearer?{Authorization:'Bearer '+bearer}:{}),body:JSON.stringify(body)}).catch(()=>{throw new Error(NONET);});
+  const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(authMsg(j)); return j;
+}
+function setSession(j){ saveAuth({access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60000,loginId:String((j.user&&j.user.email)||'').split('@')[0]}); }
+async function token(){
+  if(!auth) throw new Error('auth');
+  if(Date.now()>auth.exp){ try{ setSession(await authCall('/auth/v1/token?grant_type=refresh_token',{refresh_token:auth.refresh})); }
+    catch(e){ if(e.message===NONET) throw e; saveAuth(null); throw new Error('auth'); } }
+  return auth.access;
+}
+async function rest(method,path,body,extra){
+  const tk=await token();
+  const r=await fetch(SB+'/rest/v1/'+path,{method,headers:Object.assign({apikey:KEY,Authorization:'Bearer '+tk,'Content-Type':'application/json'},extra||{}),body:body!==undefined?JSON.stringify(body):undefined}).catch(()=>{throw new Error(NONET);});
+  if(r.status===401){ saveAuth(null); throw new Error('auth'); }
+  const txt=await r.text(); let j=null; try{ j=txt?JSON.parse(txt):null; }catch(e){}
+  if(!r.ok) throw new Error((j&&(j.message||j.hint))||('Server error ('+r.status+')'));
+  return j;
+}
+const fromRow=r=>Object.assign({},r.data,{id:r.id});
+async function refresh(){
+  const d=emptyData(); let off=0;
+  for(;;){ const page=await rest('GET','entries?select=id,sheet,data&order=id.asc&limit=1000&offset='+off); (page||[]).forEach(r=>{ if(d[r.sheet]) d[r.sheet].push(fromRow(r)); }); if(!page||page.length<1000) break; off+=1000; }
+  data=d;
+}
+async function createRow(key,o){ const j=await rest('POST','entries',{sheet:key,data:o},{Prefer:'return=representation'}); return fromRow(j[0]); }
+async function updateRow(key,id,o){ const j=await rest('PATCH','entries?id=eq.'+id,{data:o},{Prefer:'return=representation'}); if(!j||!j.length) throw new Error('Entry not found (maybe deleted on another phone). Tap ↻ to refresh.'); return fromRow(j[0]); }
+async function deleteRow(id){ await rest('DELETE','entries?id=eq.'+id); }
+function failed(err){ if(err&&err.message==='auth'){ toast('Session expired. Please log in again.'); showLogin(false); } else toast((err&&err.message)||'Something went wrong',4500); }
+function rowsIn(sheet,range){
+  const b=rangeBounds(range), dk=SHEETS[sheet].dateKey;
+  return data[sheet].filter(r=>!b||(r[dk]&&r[dk]>=b[0]&&r[dk]<=b[1])).sort((a,b)=>(a[dk]||'').localeCompare(b[dk]||'')||a.id-b.id);
+}
+const sumOf=(rows,k)=>rows.reduce((s,r)=>s+(parseFloat(r[k])||0),0);
+
+/* ================= logo: five flowers ================= */
+function logoSVG(size){
+  const cols=['#ff6f91','#ffb142','#ffe066','#c3a6ff','#ff5252'];
+  let s='<svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="'+size+'" height="'+size+'" role="img" aria-label="HortiData"><rect width="100" height="100" rx="22" fill="#1f6f4a"/>';
+  const R=19;
+  for(let i=0;i<5;i++){
+    const a=(-90+72*i)*Math.PI/180, cx=50+29*Math.cos(a), cy=50+29*Math.sin(a);
+    s+='<g transform="translate('+cx.toFixed(1)+' '+cy.toFixed(1)+')">';
+    for(let p=0;p<5;p++) s+='<ellipse cx="0" cy="'+(-R*0.52)+'" rx="'+(R*0.34)+'" ry="'+(R*0.52)+'" fill="'+cols[i]+'" stroke="#0f4a31" stroke-width=".6" transform="rotate('+(p*72)+')"/>';
+    s+='<circle r="'+(R*0.26)+'" fill="'+(i===2?'#e17055':'#fff3b0')+'"/></g>';
+  }
+  return s+'</svg>';
+}
+function setIcons(){
+  const svg=logoSVG(512).replace('class="logo" ','');
+  const uri='data:image/svg+xml,'+encodeURIComponent(svg);
+  $('fav').href=uri;
+  $('logoBig').innerHTML=logoSVG(88); $('logoSm').innerHTML=logoSVG(36);
+}
+
+/* ================= login ================= */
+const lmsg=(t,ok)=>{const e=$('lmsg');e.textContent=t||'';e.style.color=ok?'var(--good)':'var(--bad)';};
+function showLogin(signup){
+  $('app').classList.add('hide'); $('login').classList.remove('hide');
+  $('f1').classList.toggle('hide',!!signup); $('fs').classList.toggle('hide',!signup);
+  $('lsub').textContent=signup?'Create your account':'Sign in to continue';
+  $('lpw').value=''; $('spw').value=''; $('spw2').value=''; lmsg('');
+  session=null; data=emptyData();
+}
+$('toSignup').onclick=()=>showLogin(true);
+$('toLogin').onclick=()=>showLogin(false);
+$('f1').addEventListener('submit',async e=>{
+  e.preventDefault(); const id=$('lid').value.trim();
+  $('loginBtn').disabled=true; lmsg('Signing in…',true);
+  try{ setSession(await authCall('/auth/v1/token?grant_type=password',{email:toEmail(id),password:$('lpw').value})); await startApp(); }
+  catch(err){ lmsg(err.message==='auth'?'Wrong login ID or password.':err.message); }
+  finally{ $('loginBtn').disabled=false; }
+});
+$('fs').addEventListener('submit',async e=>{
+  e.preventDefault(); const id=$('sid').value.trim(), pw=$('spw').value;
+  if(!validId(id)){ lmsg('Login ID: 3–30 letters, numbers, dot, dash or underscore (no spaces).'); return; }
+  if(pw.length<6){ lmsg('Password must be at least 6 characters.'); return; }
+  if(pw!==$('spw2').value){ lmsg('The two passwords do not match.'); return; }
+  $('signBtn').disabled=true; lmsg('Creating account…',true);
+  try{
+    const j=await authCall('/auth/v1/signup',{email:toEmail(id),password:pw});
+    if(!j.access_token) throw new Error('Supabase is asking for email confirmation. In Supabase open Authentication → Sign In / Providers → Email and switch OFF “Confirm email”, then try again.');
+    setSession(j); await startApp();
+  }catch(err){ lmsg(err.message); }
+  finally{ $('signBtn').disabled=false; }
+});
+$('logout').onclick=()=>{ if(!confirm('Log out of HortiData on this phone?')) return;
+  saveAuth(null); location.hash=''; showLogin(false); };
+$('rf').onclick=async()=>{ try{ await refresh(); route(); renderTotals(); toast('Updated'); }catch(e){ failed(e); } };
+$('pwBtn').onclick=async()=>{
+  const pw=prompt('Enter a new password (min 6 characters):'); if(pw===null) return;
+  if(pw.length<6){ toast('Password must be at least 6 characters'); return; }
+  try{ await authCall('/auth/v1/user',{password:pw},'PUT',await token()); toast('Password changed'); }catch(e){ failed(e); }
+};
+
+/* ================= app shell / router ================= */
+let totalsRange='month', sheetRange='today', restTab='rent';
+async function startApp(){
+  $('login').classList.add('hide'); $('app').classList.remove('hide');
+  session={loginId:auth.loginId}; $('who').textContent=auth.loginId;
+  $('view').innerHTML='<div class="sub" style="padding:30px;text-align:center">Loading your data…</div>';
+  try{ await refresh(); }catch(e){ failed(e); if(e.message==='auth') return; $('view').innerHTML='<div class="sub" style="padding:30px;text-align:center">'+esc(e.message)+'<br><br><button class="btn" id="retry">Try again</button></div>'; $('retry').onclick=startApp; return; }
+  route(); renderTotals();
+}
+window.addEventListener('hashchange',async()=>{
+  if(!session) return; route(); renderTotals();   // show what we have straight away
+  try{ await refresh(); }catch(e){ if(e.message==='auth') failed(e); return; }
+  if(!$('dlg').open){ route(); renderTotals(); }  // then update with the latest from the server
+});
+function go(h){ location.hash=h; }
+function route(){
+  const h=(location.hash||'#home').slice(1);
+  if(h==='home') renderHome();
+  else if(h==='rent') renderSheetPage(['rent','salary'],'Rent & Worker Salary');
+  else if(SHEETS[h]) renderSheetPage([h],SHEETS[h].title);
+  else renderHome();
+  window.scrollTo(0,0);
+}
+function renderHome(){
+  const c=k=>data[k].length;
+  $('view').innerHTML='<h2>What would you like to enter?</h2><div class="sub">Tap a section to add and view entries.</div><div class="tiles">'+
+   [['saplings','🌱','Saplings',c('saplings')+' entries'],['sale','💐','Flower Sale',c('sale')+' entries'],['rent','🏡','Rent & Worker Salary',(c('rent')+c('salary'))+' entries'],['misc','🧾','Miscellaneous entry',c('misc')+' entries']]
+   .map(([h,i,t,s])=>'<button class="tile" data-go="'+h+'"><span class="ic">'+i+'</span><b>'+t+'</b><span>'+s+'</span></button>').join('')+
+   '</div><div class="bar" style="margin-top:22px"><button class="btn" id="bk">Backup data</button><label class="btn" style="margin:0;color:var(--ink);font-size:15px">Restore backup<input type="file" id="rs" accept=".json" hidden></label></div>';
+  $('view').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  $('bk').onclick=()=>download(new Blob([JSON.stringify(data)],{type:'application/json'}),'HortiData-backup-'+iso(new Date())+'.json');
+  $('rs').onchange=async e=>{
+    const f=e.target.files[0]; if(!f) return; e.target.value='';
+    try{
+      const d=JSON.parse(await f.text()); const items=[];
+      Object.keys(SHEETS).forEach(k=>(Array.isArray(d[k])?d[k]:[]).forEach(r=>{ const o=Object.assign({},r); delete o.id; items.push({sheet:k,data:o}); }));
+      if(!items.length){ toast('No entries found in that file'); return; }
+      if(!confirm('Add '+items.length+' entries from this backup to your data? (Existing entries are kept.)')) return;
+      for(let i=0;i<items.length;i+=200) await rest('POST','entries',items.slice(i,i+200));
+      await refresh(); renderHome(); renderTotals(); toast(items.length+' entries restored');
+    }catch(err){ failed(err.message&&err.message!=='auth'&&/JSON/.test(err.message)?new Error('Not a valid backup file'):err); }
+  };
+}
+
+/* ================= sheet pages ================= */
+function cellText(col,r){
+  const v=r[col.k]; if(v==null||v==='') return '';
+  if(col.t==='date') return fmtDate(v);
+  if(col.t==='month') return fmtMonth(v);
+  if(col.t==='money') return money(v);
+  if(col.t==='number') return inr(v);
+  return String(v);
+}
+function renderSheetPage(keys,title){
+  let key=keys.length>1?(keys.includes(restTab)?restTab:keys[0]):keys[0];
+  const sh=SHEETS[key], rows=rowsIn(key,sheetRange);
+  let h='<button class="btn" id="back">← Back</button><h2 style="margin-top:14px">'+esc(title)+'</h2>';
+  if(keys.length>1) h+='<div class="tabs">'+keys.map(k=>'<button class="tab'+(k===key?' on':'')+'" data-tab="'+k+'">'+(k==='rent'?'Rental details':'Salary details')+'</button>').join('')+'</div>';
+  h+='<div class="bar"><select id="rng" aria-label="Date range">'+RANGES.map(([v,l])=>'<option value="'+v+'"'+(v===sheetRange?' selected':'')+'>'+l+'</option>').join('')+'</select>'+
+     '<span class="sp"></span><button class="btn" id="pdf">⬇ PDF</button><button class="btn" id="xls">⬇ Excel</button><button class="btn primary" id="add">+ Add entry</button></div>';
+  h+='<div class="sub" style="margin-bottom:8px">Showing: '+esc(rangeLabel(sheetRange))+' · '+rows.length+' entr'+(rows.length===1?'y':'ies')+'</div>';
+  h+='<div class="wrap"><table><thead><tr>'+sh.cols.map(c=>'<th class="'+(c.t==='money'||c.t==='number'?'n':'')+'">'+esc(c.l)+'</th>').join('')+'</tr></thead><tbody>';
+  if(!rows.length) h+='<tr><td colspan="'+sh.cols.length+'" class="empty" style="cursor:default">No entries for this period. Tap “+ Add entry”.</td></tr>';
+  rows.forEach(r=>{ h+='<tr data-id="'+r.id+'">'+sh.cols.map(c=>'<td class="'+(c.t==='money'||c.t==='number'?'n':c.t==='date'||c.t==='month'?'dt':'')+'">'+esc(cellText(c,r))+'</td>').join('')+'</tr>'; });
+  h+='</tbody>';
+  if(rows.length&&sh.cols.some(c=>c.sum)) h+='<tfoot><tr>'+sh.cols.map((c,i)=>'<td class="'+(c.t==='money'||c.t==='number'?'n':'')+'">'+(c.sum?esc(cellText(c,{[c.k]:sumOf(rows,c.k)})):(i===0?'TOTAL':''))+'</td>').join('')+'</tr></tfoot>';
+  h+='</table></div>';
+  $('view').innerHTML=h;
+  $('back').onclick=()=>go('home');
+  $('rng').onchange=e=>{sheetRange=e.target.value;renderSheetPage(keys,title);};
+  $('view').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{restTab=b.dataset.tab;renderSheetPage(keys,title);});
+  $('add').onclick=()=>openForm(key,null,()=>renderSheetPage(keys,title));
+  $('view').querySelectorAll('tbody tr[data-id]').forEach(tr=>tr.onclick=()=>openForm(key,+tr.dataset.id,()=>renderSheetPage(keys,title)));
+  $('pdf').onclick=()=>exportPDF(key,sheetRange);
+  $('xls').onclick=()=>exportXLSX(key,sheetRange);
+}
+
+/* ================= entry form ================= */
+function openForm(key,id,done){
+  const sh=SHEETS[key], row=id?data[key].find(r=>r.id===id):null, f=$('form');
+  const today=iso(new Date()), thisMonth=today.slice(0,7);
+  let h='<h3 style="margin:0">'+(row?'Edit':'New')+' – '+esc(sh.title)+'</h3>';
+  sh.cols.forEach(c=>{
+    const v=row?(row[c.k]??''):(c.t==='date'?today:c.t==='month'?thisMonth:'');
+    h+='<label for="f_'+c.k+'">'+esc(c.l)+(c.req?' *':'')+(c.auto?' (auto, editable)':'')+'</label>';
+    if(c.t==='select') h+='<select id="f_'+c.k+'" '+(c.req?'required':'')+'>'+(c.blank||!c.req?'<option value="">— select —</option>':'')+c.opts.map(o=>'<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
+    else if(c.t==='money'||c.t==='number') h+='<input id="f_'+c.k+'" type="number" step="any" min="0" inputmode="decimal" value="'+esc(v)+'" '+(c.req?'required':'')+(c.auto?' data-auto="1"'+(row?' data-touched="1"':''):'')+'>';
+    else h+='<input id="f_'+c.k+'" type="'+(c.t==='date'?'date':c.t==='month'?'month':'text')+'" value="'+esc(v)+'" '+(c.req?'required':'')+'>';
+  });
+  h+='<div class="actions">'+(row?'<button type="button" class="btn danger" id="del" style="margin-right:auto">Delete</button>':'')+'<button type="button" class="btn" id="cx">Cancel</button><button class="btn primary">Save</button></div>';
+  f.innerHTML=h;
+  const g=k=>$('f_'+k);
+  if(key==='sale'){
+    const calc=()=>{ const q=parseFloat(g('qty').value), r=parseFloat(g('rate').value);
+      if(!g('total').dataset.touched) g('total').value=(isNaN(q)||isNaN(r))?'':Math.round(q*r*100)/100;
+      const t=parseFloat(g('total').value), rc=parseFloat(g('received').value)||0;
+      if(!g('pending').dataset.touched) g('pending').value=isNaN(t)?'':Math.max(0,Math.round((t-rc)*100)/100); };
+    ['qty','rate','received','total'].forEach(k=>g(k).addEventListener('input',calc));
+    ['total','pending'].forEach(k=>g(k).addEventListener('input',e=>{ if(e.isTrusted) g(k).dataset.touched='1'; }));
+    if(!row) calc();
+  }
+  $('cx').onclick=()=>$('dlg').close();
+  if(row) $('del').onclick=async()=>{ if(!confirm('Delete this entry?')) return;
+    try{ await deleteRow(id); data[key]=data[key].filter(r=>r.id!==id); $('dlg').close(); done(); renderTotals(); toast('Entry deleted'); }catch(err){ failed(err); } };
+  f.onsubmit=async e=>{
+    e.preventDefault(); const o={}; const btn=f.querySelector('.btn.primary'); 
+    sh.cols.forEach(c=>{ let v=g(c.k).value.trim(); if(c.t==='money'||c.t==='number') v=v===''?'':parseFloat(v); o[c.k]=v; });
+    btn.disabled=true;
+    try{
+      if(row){ const nr=await updateRow(key,id,o); data[key][data[key].findIndex(r=>r.id===id)]=nr; }
+      else data[key].push(await createRow(key,o));
+      $('dlg').close(); done(); renderTotals(); toast(row?'Entry updated':'Entry added');
+    }catch(err){ failed(err); }
+    finally{ btn.disabled=false; }
+  };
+  $('dlg').showModal();
+}
+
+/* ================= totals panel ================= */
+function renderTotals(){
+  const inc=sumOf(rowsIn('sale',totalsRange),'received'), pend=sumOf(rowsIn('sale',totalsRange),'pending');
+  const ex={ 'Saplings':sumOf(rowsIn('saplings',totalsRange),'cost'), 'Rent':sumOf(rowsIn('rent',totalsRange),'paid'), 'Worker salary':sumOf(rowsIn('salary',totalsRange),'paid'), 'Miscellaneous':sumOf(rowsIn('misc',totalsRange),'spent') };
+  const exp=Object.values(ex).reduce((a,b)=>a+b,0), net=inc-exp;
+  $('totals').innerHTML='<h3>Income &amp; expenditure</h3><select id="trng" aria-label="Totals period">'+RANGES.map(([v,l])=>'<option value="'+v+'"'+(v===totalsRange?' selected':'')+'>'+l+'</option>').join('')+'</select>'+
+   '<div class="big" style="margin-top:8px"><span>Income (received)</span><b>'+money(inc)+'</b></div>'+
+   '<div class="big"><span>Total expenditure</span><b>'+money(exp)+'</b></div>'+
+   '<div class="big net"><span>Net (income − expenditure)</span><b class="'+(net<0?'neg':'pos')+'">'+(net<0?'−':'')+money(Math.abs(net))+'</b></div>'+
+   '<details id="brkd" style="margin-top:8px"'+(innerWidth>600?' open':'')+'><summary style="cursor:pointer;color:var(--mute);font-size:13px">Details</summary><div style="margin-top:6px">'+Object.entries(ex).map(([k,v])=>'<div class="brk"><span>'+k+'</span><b>'+money(v)+'</b></div>').join('')+
+   '<div class="brk" style="margin-top:6px;border-top:1px solid var(--line);padding-top:8px"><span>Still to receive (pending)</span><b>'+money(pend)+'</b></div></div></details>';
+  { const d=$('brkd'); if(d&&window._brkdOpen!==undefined) d.open=window._brkdOpen; d.addEventListener('toggle',()=>{window._brkdOpen=d.open;}); }
+  $('trng').onchange=e=>{totalsRange=e.target.value;renderTotals();};
+}
+
+/* ================= downloads ================= */
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);}
+function tableModel(key,range){
+  const sh=SHEETS[key], rows=rowsIn(key,range);
+  return { sh, cols:sh.cols, rows, totals:sh.cols.map(c=>c.sum?sumOf(rows,c.k):null) };
+}
+const fileBase=(key,range)=>'HortiData-'+SHEETS[key].title.replace(/\s+/g,'-')+'-'+({today:'Today',week:'This-week',month:'This-month',all:'Complete'}[range])+'-'+iso(new Date());
+
+/* ---- minimal PDF writer (A4 landscape, Helvetica) ---- */
+function asciiPdf(s){ return String(s??'').replace(/₹/g,'Rs.').replace(/[−–—]/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x20-\x7e]/g,'?'); }
+const pdfEsc = s => s.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+const gw = ch => /\d/.test(ch)?0.556:(ch===','||ch==='.'||ch===' '||ch==="'"||ch==='|'||ch==='i'||ch==='l'||ch==='j'||ch==='t'||ch==='f'||ch==='I')?0.28:(/[A-Z]/.test(ch)?0.68:(/[mw]/.test(ch)?0.8:0.54));
+const tw = (s,fs)=>[...s].reduce((a,c)=>a+gw(c),0)*fs;
+function wrapText(s,maxW,fs){
+  const out=[]; s=asciiPdf(s);
+  s.split(/\n/).forEach(par=>{ let line='';
+    par.split(/\s+/).forEach(w=>{
+      while(tw(w,fs)>maxW){ let i=1; while(i<w.length&&tw(w.slice(0,i+1),fs)<=maxW) i++; if(line){out.push(line);line='';} out.push(w.slice(0,i)); w=w.slice(i); }
+      const t=line?line+' '+w:w; if(tw(t,fs)<=maxW) line=t; else { if(line) out.push(line); line=w; } });
+    out.push(line); });
+  return out;
+}
+function buildPDF(title,subtitle,heads,body,foot,aligns,weights){
+  const W=842,H=595,M=34,fs=8.5,lead=11,pad=4, usable=W-2*M, tot=weights.reduce((a,b)=>a+b,0), cw=weights.map(w=>w*usable/tot);
+  const xs=[];cw.reduce((x,w)=>{xs.push(x);return x+w;},M);
+  const pages=[]; let ops, y;
+  const newPage=()=>{ ops=[]; pages.push(ops);
+    ops.push('BT /F2 15 Tf '+M+' '+(H-M-6)+' Td ('+pdfEsc(asciiPdf(title))+') Tj ET');
+    ops.push('BT /F1 9 Tf 0.4 g '+M+' '+(H-M-22)+' Td ('+pdfEsc(asciiPdf(subtitle))+') Tj 0 g ET');
+    y=H-M-36; headRow(); };
+  const cell=(i,txt,yy,font)=>{ const t=asciiPdf(txt); const x=aligns[i]==='r'?xs[i]+cw[i]-pad-tw(t,fs):xs[i]+pad; ops.push('BT /'+font+' '+fs+' Tf '+x.toFixed(1)+' '+yy.toFixed(1)+' Td ('+pdfEsc(t)+') Tj ET'); };
+  const headRow=()=>{ const hh=[]; heads.forEach((t,i)=>hh.push(wrapText(t.toUpperCase(),cw[i]-2*pad,fs)));
+    const n=Math.max(...hh.map(l=>l.length)), h=n*lead+6;
+    ops.push('0.90 0.95 0.92 rg '+M+' '+(y-h+3)+' '+usable+' '+h+' re f 0 g');
+    hh.forEach((ls,i)=>ls.forEach((l,j)=>{ const yy=y-8-j*lead; const x=aligns[i]==='r'?xs[i]+cw[i]-pad-tw(l,fs):xs[i]+pad; ops.push('BT /F2 '+fs+' Tf '+x.toFixed(1)+' '+yy.toFixed(1)+' Td ('+pdfEsc(l)+') Tj ET'); }));
+    y-=h; };
+  const row=(cells,bold)=>{ const ls=cells.map((t,i)=>wrapText(t,cw[i]-2*pad,fs)); const n=Math.max(1,...ls.map(l=>l.length)), h=n*lead+5;
+    if(y-h<M+16){ newPage(); }
+    if(bold) ops.push('0.90 0.95 0.92 rg '+M+' '+(y-h+3)+' '+usable+' '+h+' re f 0 g');
+    ls.forEach((l,i)=>l.forEach((t,j)=>{ const yy=y-8-j*lead; const x=aligns[i]==='r'?xs[i]+cw[i]-pad-tw(t,fs):xs[i]+pad; ops.push('BT /'+(bold?'F2':'F1')+' '+fs+' Tf '+x.toFixed(1)+' '+yy.toFixed(1)+' Td ('+pdfEsc(t)+') Tj ET'); }));
+    y-=h; ops.push('0.85 G 0.4 w '+M+' '+(y+3)+' m '+(M+usable)+' '+(y+3)+' l S 0 G'); };
+  newPage();
+  if(!body.length){ ops.push('BT /F1 10 Tf '+M+' '+(y-16)+' Td (No entries for this period.) Tj ET'); }
+  body.forEach(r=>row(r,false)); if(foot) row(foot,true);
+  const objs=[]; const add=s=>{objs.push(s);return objs.length;};
+  add('<< /Type /Catalog /Pages 2 0 R >>'); add(''); add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'); add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const kids=[];
+  pages.forEach((p,i)=>{ p.push('BT /F1 8 Tf 0.4 g '+M+' 18 Td (HortiData) Tj ET'); p.push('BT /F1 8 Tf 0.4 g '+(W-M-70)+' 18 Td (Page '+(i+1)+' of '+pages.length+') Tj 0 g ET');
+    const c=p.join('\n'); const cid=add('<< /Length '+c.length+' >>\nstream\n'+c+'\nendstream');
+    kids.push(add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+cid+' 0 R >>')+' 0 R'); });
+  objs[1]='<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+kids.length+' >>';
+  let out='%PDF-1.4\n'; const off=[];
+  objs.forEach((o,i)=>{off.push(out.length); out+=(i+1)+' 0 obj\n'+o+'\nendobj\n';});
+  const x=out.length; out+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R >>\nstartxref\n'+x+'\n%%EOF';
+  const b=new Uint8Array(out.length); for(let i=0;i<out.length;i++) b[i]=out.charCodeAt(i)&255; return b;
+}
+function exportPDF(key,range){
+  const m=tableModel(key,range);
+  const body=m.rows.map(r=>m.cols.map(c=>{const v=r[c.k]; if(v===''||v==null) return ''; return c.t==='money'?'Rs.'+inr(v):cellText(c,r);}));
+  const foot=m.rows.length&&m.totals.some(t=>t!=null)?m.cols.map((c,i)=>m.totals[i]!=null?(c.t==='money'?'Rs.'+inr(m.totals[i]):inr(m.totals[i])):(i===0?'TOTAL':'')):null;
+  const aligns=m.cols.map(c=>c.t==='money'||c.t==='number'?'r':'l');
+  const weights=m.cols.map(c=>({date:1.1,month:1.2,money:1.2,number:1.1,select:1.1,text:1.6}[c.t]||1));
+  const bytes=buildPDF('HortiData - '+m.sh.title,rangeLabel(range)+'   |   Generated '+fmtDate(iso(new Date())),m.cols.map(c=>c.l),body,foot,aligns,weights);
+  download(new Blob([bytes],{type:'application/pdf'}),fileBase(key,range)+'.pdf'); toast('PDF downloaded');
+}
+
+/* ---- minimal XLSX writer (zip "store", no external library) ---- */
+const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};
+function zipStore(files){
+  const enc=new TextEncoder(), parts=[], central=[]; let off=0;
+  files.forEach(f=>{ const name=enc.encode(f.name), d=enc.encode(f.text), crc=crc32(d);
+    const lh=new DataView(new ArrayBuffer(30)); lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);lh.setUint16(10,0,true);lh.setUint16(12,0x21,true);lh.setUint32(14,crc,true);lh.setUint32(18,d.length,true);lh.setUint32(22,d.length,true);lh.setUint16(26,name.length,true);lh.setUint16(28,0,true);
+    parts.push(new Uint8Array(lh.buffer),name,d);
+    const ch=new DataView(new ArrayBuffer(46)); ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);ch.setUint16(12,0,true);ch.setUint16(14,0x21,true);ch.setUint32(16,crc,true);ch.setUint32(20,d.length,true);ch.setUint32(24,d.length,true);ch.setUint16(28,name.length,true);ch.setUint32(42,off,true);
+    central.push(new Uint8Array(ch.buffer),name); off+=30+name.length+d.length; });
+  const csz=central.reduce((a,b)=>a+b.length,0);
+  const e=new DataView(new ArrayBuffer(22)); e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,csz,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...central,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+const colL=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;};
+const xe=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
+function exportXLSX(key,range){
+  const m=tableModel(key,range); let rowsXml='';
+  const s=(r,c,t,st)=>'<c r="'+colL(c)+r+'" t="inlineStr"'+(st?' s="'+st+'"':'')+'><is><t xml:space="preserve">'+xe(t)+'</t></is></c>';
+  const n=(r,c,v,st)=>'<c r="'+colL(c)+r+'"'+(st?' s="'+st+'"':'')+'><v>'+v+'</v></c>';
+  rowsXml+='<row r="1">'+s(1,0,'HortiData - '+m.sh.title,4)+'</row><row r="2">'+s(2,0,rangeLabel(range),0)+'</row>';
+  let r=4; rowsXml+='<row r="'+r+'">'+m.cols.map((c,i)=>s(r,i,c.l,1)).join('')+'</row>';
+  m.rows.forEach(row=>{ r++; rowsXml+='<row r="'+r+'">'+m.cols.map((c,i)=>{ const v=row[c.k]; if(v===''||v==null) return '';
+      if(c.t==='date'){ const p=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v); return p?n(r,i,Math.round((Date.UTC(+p[1],+p[2]-1,+p[3])-Date.UTC(1899,11,30))/864e5),2):s(r,i,v); }
+      if(c.t==='month') return s(r,i,fmtMonth(v));
+      if(c.t==='money') return n(r,i,+v,3);
+      if(c.t==='number') return n(r,i,+v);
+      return s(r,i,v); }).join('')+'</row>'; });
+  if(m.rows.length&&m.totals.some(t=>t!=null)){ r++; rowsXml+='<row r="'+r+'">'+m.cols.map((c,i)=>m.totals[i]!=null?n(r,i,m.totals[i],5):(i===0?s(r,i,'TOTAL',6):'')).join('')+'</row>'; }
+  const widths=m.cols.map(c=>({date:13,month:18,money:16,number:11,select:16,text:28}[c.t]||14));
+  const sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>'+widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+rowsXml+'</sheetData></worksheet>';
+  const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE3F2E9"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="15" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="4" fontId="1" fillId="2" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>';
+  const blob=zipStore([
+    {name:'[Content_Types].xml',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+    {name:'_rels/.rels',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:'xl/workbook.xml',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="'+xe(m.sh.title)+'" sheetId="1" r:id="rId1"/></sheets></workbook>'},
+    {name:'xl/_rels/workbook.xml.rels',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {name:'xl/styles.xml',text:styles},{name:'xl/worksheets/sheet1.xml',text:sheet}]);
+  download(blob,fileBase(key,range)+'.xlsx'); toast('Excel downloaded');
+}
+
+/* ================= boot ================= */
+setIcons();
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{});
+(async()=>{
+  if(!SB||!KEY){ showLogin(false); lmsg('App is not set up yet: open config.js and paste your Supabase URL and key (see the guide).'); $('loginBtn').disabled=true; $('toSignup').classList.add('hide'); return; }
+  try{ auth=JSON.parse(localStorage.getItem(LS_AUTH)||'null'); }catch(e){ auth=null; }
+  if(auth&&auth.refresh) await startApp(); else showLogin(false);
+})();
+</script>
+</body>
+</html>
